@@ -10,7 +10,10 @@ router = APIRouter(prefix="/mutex", tags=["mutex"])
 
 
 class SlotLockBody(BaseModel):
-    slot_code: str = Field(min_length=3, max_length=16)
+    # min_length=1：冷却座位编码（如 C2）也要能到达窑位查表边界，
+    # 由服务返回「窑位不存在」，而不是在入参校验层被挡成 422——
+    # 这正是冷却位与窑位占用牌两条路径不得混用的边界证明。
+    slot_code: str = Field(min_length=1, max_length=16)
     ttl_seconds: int = Field(default=120, ge=30, le=600)
 
 

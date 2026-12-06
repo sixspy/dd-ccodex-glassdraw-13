@@ -50,6 +50,18 @@ def init_database(force_seed: bool = False) -> None:
         count = int(cur.fetchone()["c"])
         if count == 0 or force_seed:
             _load_seed(conn)
+        _ensure_cooling_seats(conn)
+
+
+def _ensure_cooling_seats(conn: sqlite3.Connection) -> None:
+    """既有库（非种子流程）也保证段间冷却位 C1/C2 存在；INSERT OR IGNORE 不覆盖现状。"""
+    for code, label in (("C1", "段间冷却位 C1"), ("C2", "段间冷却位 C2")):
+        conn.execute(
+            "INSERT OR IGNORE INTO cooling_seats"
+            " (seat_code, seat_label, zone, status, occupied)"
+            " VALUES (?, ?, '段间冷却', 'free', 0)",
+            (code, label),
+        )
 
 
 def _load_seed(conn: sqlite3.Connection) -> None:
@@ -68,6 +80,9 @@ def _load_seed(conn: sqlite3.Connection) -> None:
         "stress_stamps",
         "shadow_holds",
         "mutex_events",
+        "cooling_seats",
+        "cooling_requests",
+        "cooling_shadow_queue",
     ):
         rows = payload.get(table, [])
         if not rows:

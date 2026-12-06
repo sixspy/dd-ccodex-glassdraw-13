@@ -188,5 +188,37 @@
     }
   ],
   "shadow_holds": [],
-  "mutex_events": []
+  "mutex_events": [],
+  "cooling_seats": [
+    {
+      "id": 1,
+      "seat_code": "C1",
+      "seat_label": "段间冷却位 C1",
+      "zone": "段间冷却",
+      "status": "free",
+      "occupied": 0,
+      "occupant_request_no": null,
+      "occupant_run_id": null,
+      "lock_token": null,
+      "lock_owner": null,
+      "acquired_at": null,
+      "released_at": null
+    },
+    {
+      "id": 2,
+      "seat_code": "C2",
+      "seat_label": "段间冷却位 C2",
+      "zone": "段间冷却",
+      "status": "free",
+      "occupied": 0,
+      "occupant_request_no": null,
+      "occupant_run_id": null,
+      "lock_token": null,
+      "lock_owner": null,
+      "acquired_at": null,
+      "released_at": null
+    }
+  ],
+  "cooling_requests": [],
+  "cooling_shadow_queue": []
 }

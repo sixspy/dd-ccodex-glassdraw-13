@@ -125,6 +125,54 @@ CREATE TABLE IF NOT EXISTS shadow_holds (
     created_at TEXT NOT NULL,
     FOREIGN KEY (lot_id) REFERENCES ship_lots(id)
 );
+
+-- glassdraw-13：段间冷却座位（独立于窑位占用牌 kiln_slots，两套资源不得混用）
+CREATE TABLE IF NOT EXISTS cooling_seats (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    seat_code TEXT NOT NULL UNIQUE,
+    seat_label TEXT NOT NULL,
+    zone TEXT NOT NULL DEFAULT '段间冷却',
+    status TEXT NOT NULL DEFAULT 'free',          -- free | occupied
+    occupied INTEGER NOT NULL DEFAULT 0,
+    occupant_request_no TEXT,                     -- 事务胜出申请单号（C2 只坐一人）
+    occupant_run_id INTEGER,                      -- 所属炉温机次
+    lock_token TEXT,                              -- 与座位落账同一事务写入的互斥令牌
+    lock_owner TEXT,
+    acquired_at TEXT,
+    released_at TEXT,
+    FOREIGN KEY (occupant_run_id) REFERENCES furnace_runs(id)
+);
+
+-- 冷却位申请单台账：won=甲/乙事务胜出正式占用；conflict=甲冲突提交失败；
+-- shadow=乙落选进影子候冷匣；promoted=影子确认后原子升正
+CREATE TABLE IF NOT EXISTS cooling_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_no TEXT NOT NULL UNIQUE,
+    seat_code TEXT NOT NULL,
+    run_id INTEGER,
+    applicant TEXT NOT NULL DEFAULT '',
+    lane_mode TEXT NOT NULL DEFAULT 'jia',         -- jia | yi
+    status TEXT NOT NULL DEFAULT 'pending',       -- won | conflict | shadow | promoted
+    token TEXT,
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    decided_at TEXT,
+    FOREIGN KEY (run_id) REFERENCES furnace_runs(id)
+);
+
+-- 乙写法影子候冷匣：落选申请只进这里，座位栏升正前只认胜出一路
+CREATE TABLE IF NOT EXISTS cooling_shadow_queue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_no TEXT NOT NULL UNIQUE,
+    seat_code TEXT NOT NULL,
+    run_id INTEGER,
+    applicant TEXT NOT NULL DEFAULT '',
+    position INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'waiting',       -- waiting | promoted | canceled
+    created_at TEXT NOT NULL,
+    promoted_at TEXT,
+    FOREIGN KEY (run_id) REFERENCES furnace_runs(id)
+);
 """
 
 TABLE_NAMES = [
@@ -138,4 +186,7 @@ TABLE_NAMES = [
     "maint_plates",
     "mutex_events",
     "shadow_holds",
+    "cooling_seats",
+    "cooling_requests",
+    "cooling_shadow_queue",
 ]

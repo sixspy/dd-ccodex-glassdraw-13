@@ -33,6 +33,11 @@
                   ["断点段", d.anneal.broken_segments],
                   ["已入窑志", d.anneal.logged_segments],
                 ]),
+                group("冷却位（段间）", [
+                  ["占用冷位", d.anneal.cooling_occupied_count ?? 0, "cooling-count"],
+                  ["影子候冷", d.anneal.cooling_shadow_waiting ?? 0, "cooling-shadow-count"],
+                  ["冷却座位", d.anneal.cooling_seat_total ?? 0],
+                ]),
                 group("测厚联检", [
                   ["待回样", d.gauges.pending_samples],
                   ["空读", d.gauges.bad_reads],
@@ -51,9 +56,10 @@
         return h("div", { class: "card" }, [
           h("h3", {}, title),
           ...pairs.map(function (p) {
+            const strongProps = p[2] ? { "data-testid": p[2] } : {};
             return h("div", { style: "display:flex;justify-content:space-between;padding:0.35rem 0" }, [
               h("span", {}, p[0]),
-              h("strong", {}, String(p[1])),
+              h("strong", strongProps, String(p[1])),
             ]);
           }),
         ]);

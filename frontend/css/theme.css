@@ -267,3 +267,63 @@ table.data th {
   font-size: 0.85rem;
   color: var(--steel-400);
 }
+/* ===== glassdraw-13 段间冷却位 C2 争抢 ===== */
+.cool-card h4 {
+  margin: 1.1rem 0 0.5rem;
+  color: var(--steel-800);
+  font-size: 0.95rem;
+}
+.cool-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.cool-counts { display: flex; gap: 0.5rem; }
+.cool-count-pill {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #e3f4ea;
+  color: #1c7a43;
+  border: 1px solid #9fd8b6;
+}
+.cool-count-pill.wait {
+  background: #fff4e0;
+  color: #9a6200;
+  border-color: #f0cf8a;
+}
+.cool-toolbar { margin: 0.75rem 0; flex-wrap: wrap; }
+.cool-seat-card {
+  border: 1px solid var(--steel-200);
+  border-left: 5px solid var(--steel-600);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--steel-50), #ffffff);
+  padding: 0.9rem 1rem;
+  margin: 0.6rem 0 1rem;
+}
+.cool-seat-line { margin-bottom: 0.45rem; }
+.cool-seat-meta {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--steel-600);
+}
+.cool-lamp {
+  display: inline-block;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.cool-lamp-green { background: #e3f4ea; color: #1c7a43; border-color: #9fd8b6; }
+.cool-lamp-wait  { background: #fff4e0; color: #9a6200; border-color: #f0cf8a; }
+.cool-lamp-danger{ background: #fde8e8; color: #b42318; border-color: #f3b4b4; }
+.cool-lamp-gray  { background: #eef1f5; color: #5b6675; border-color: #d3dae3; }
+.table-wrap { overflow-x: auto; }

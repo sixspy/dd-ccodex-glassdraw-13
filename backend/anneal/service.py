@@ -153,10 +153,15 @@ def curve_dashboard() -> dict[str, Any]:
         broken = fetch_one(conn, "SELECT COUNT(*) AS c FROM anneal_curves WHERE segment_status = 'broken'")
         running = fetch_one(conn, "SELECT COUNT(*) AS c FROM anneal_curves WHERE segment_status = 'running'")
         logged = fetch_one(conn, "SELECT COUNT(*) AS c FROM anneal_curves WHERE logged_to_kiln = 1")
-        return {
-            "broken_segments": broken["c"] if broken else 0,
-            "running_segments": running["c"] if running else 0,
-            "logged_segments": logged["c"] if logged else 0,
-        }
     finally:
         conn.close()
+    # glassdraw-13：总览看板「冷却位计数」只认 cooling_seats 正式占用，
+    # 与窑位 occupied_count / 影子候冷匣分别计数，不得双写抬数。
+    from backend.anneal import cooling as cooling_svc
+
+    return {
+        "broken_segments": broken["c"] if broken else 0,
+        "running_segments": running["c"] if running else 0,
+        "logged_segments": logged["c"] if logged else 0,
+        **cooling_svc.cooling_counts(),
+    }

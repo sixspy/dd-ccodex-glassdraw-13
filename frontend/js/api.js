@@ -82,6 +82,36 @@
       stats() {
         return request("/api/v1/anneal/stats");
       },
+      // glassdraw-13 段间冷却座位 C2（独立于窑位占用牌 /mutex/slot）
+      coolingState(seatCode) {
+        const q = seatCode ? "?seat_code=" + encodeURIComponent(seatCode) : "";
+        return request("/api/v1/anneal/cooling/state" + q);
+      },
+      coolingClaim(body) {
+        // 甲写法：落账+令牌同事务；冲突时服务端 409（api.request 会抛错）
+        return request("/api/v1/anneal/cooling/claims", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+      },
+      coolingShadowClaim(body) {
+        // 乙写法：落选进影子候冷匣，服务端返回 status=shadow（HTTP 200）
+        return request("/api/v1/anneal/cooling/shadow-claims", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+      },
+      coolingPromote(queueId) {
+        return request("/api/v1/anneal/cooling/shadow/" + queueId + "/promote", {
+          method: "POST",
+        });
+      },
+      coolingRelease(seatCode, body) {
+        return request(
+          "/api/v1/anneal/cooling/seats/" + encodeURIComponent(seatCode) + "/release",
+          { method: "POST", body: JSON.stringify(body || {}) }
+        );
+      },
     },
     gauges: {
       list() {
